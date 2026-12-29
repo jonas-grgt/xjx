@@ -21,29 +21,22 @@ public class InstanceField {
     }
 
     public Object getValue() {
-        try {
-            fieldReflector.rawField().setAccessible(true);
-            Object value = fieldReflector.rawField().get(instance);
-            fieldReflector.rawField().setAccessible(false);
-            return value;
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
+        return fieldReflector.get(instance);
     }
 
     public Class<?> type() {
         return fieldReflector.type();
     }
 
-	public InstanceReflector<Object> reflect() {
-		return new InstanceReflector<>(getValue());
-	}
+    public InstanceReflector<Object> reflect() {
+        return new InstanceReflector<>(getValue());
+    }
 
     @Override
     public String toString() {
         return new StringJoiner(", ", InstanceField.class.getSimpleName() + "[", "]")
-                .add("fieldReflector=" + fieldReflector)
-                .add("instance=" + instance)
-                .toString();
+            .add("fieldReflector=" + fieldReflector)
+            .add("instance=" + instance)
+            .toString();
     }
 }
