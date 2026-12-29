@@ -18,14 +18,36 @@ public class FieldReflector {
     }
 
     public <T> void set(T instance, Object value) {
+        boolean accessible = field.canAccess(instance);
         try {
-            field.setAccessible(true);
+            if (!accessible) {
+                field.setAccessible(true);
+            }
             field.set(instance, value);
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (!accessible) {
+                field.setAccessible(false);
+            }
         }
     }
 
+    public <T> Object get(T instance) {
+        boolean accessible = field.canAccess(instance);
+        try {
+            if (!accessible) {
+                field.setAccessible(true);
+            }
+            return field.get(instance);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        } finally {
+            if (!accessible) {
+                field.setAccessible(false);
+            }
+        }
+    }
     @SuppressWarnings("unchecked")
     public <T> Class<T> type() {
         return (Class<T>) field.getType();
@@ -51,14 +73,14 @@ public class FieldReflector {
         return field.getAnnotation(annotation) != null;
     }
 
-	public boolean isRecord() {
-		return field.getType().isRecord();
-	}
+    public boolean isRecord() {
+        return field.getType().isRecord();
+    }
 
     @Override
     public String toString() {
         return new StringJoiner(", ", FieldReflector.class.getSimpleName() + "[", "]")
-                .add("field=" + field)
-                .toString();
+            .add("field=" + field)
+            .toString();
     }
 }
